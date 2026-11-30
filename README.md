@@ -9,21 +9,13 @@ An extended fork of [Styrerommet MCP](https://github.com/AudunWA/styrerommet-mcp
 
 You need an OBOS account with access to your cooperative and **Chrome or Edge** for sign-in. For Claude Desktop, use the [desktop bundle](#claude-desktop). Other clients need [Node.js 24+](https://nodejs.org/).
 
-Sign in before connecting an npm-based client:
+Connect the MCP server to your client and start using its tools. If no Styrerommet login is saved, the server opens a browser window for sign-in automatically. If the session expires later, the next tool request opens the window again. Choose **Vipps** and enable **“Remember me in this browser”** for faster reauthentication. The server uses your installed browser; no browser download or API key is needed.
+
+You can also open the login window manually if needed:
 
 ```sh
 npx --yes styrerommet-plus@latest --auth
 ```
-
-
-If the command fails on an Apple Silicon Mac with Homebrew, run it from your home directory using the full path to `npx`:
-
-```sh
-cd ~ 
-/opt/homebrew/bin/npx --yes styrerommet-plus@latest --auth
-```
-
-Choose **Vipps** and enable **“Remember me in this browser”** for faster reauthentication. Wait for the terminal to confirm sign-in. Your cooperative is detected automatically, and clients share the saved login on your computer. Run the same command to sign in again. The server uses your installed browser; no browser download or API key is needed.
 
 ## Optional Styrerommet email search
 

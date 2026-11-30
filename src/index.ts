@@ -69,6 +69,19 @@ async function main(): Promise<void> {
   const { createServer } = await import("./server.ts");
   const { serveStdio } = await import("@modelcontextprotocol/server/stdio");
   const handle = serveStdio(createServer);
+  // Keep MCP startup responsive while the user signs in in the browser.
+  // Requests that need authentication already await the same deduplicated login.
+  if (!process.env.STYREROMMET_COOKIE?.trim()) {
+    void import("./auth/login.ts")
+      .then(({ promptLoginIfNeeded }) =>
+        promptLoginIfNeeded("Styrerommet login is missing"),
+      )
+      .catch((error: unknown) => {
+        console.error(
+          `[auth] Could not open login window: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      });
+  }
   const shutdown = async () => {
     await handle.close();
   };
