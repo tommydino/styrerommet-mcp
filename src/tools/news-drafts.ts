@@ -43,10 +43,12 @@ export function registerNewsDraftTools(server: McpServer): void {
           .min(1)
           .max(200)
           .describe("Title of the unpublished news draft"),
+        ingress: z.string().trim().max(500).optional().describe("Short introductory text shown below the title"),
+        content: z.string().trim().max(50_000).optional().describe("Markdown body for the unpublished draft. Raw JSON, HTML, tables and embedded images are rejected."),
       }),
       annotations: CREATE_ANNOTATIONS,
     },
-    async ({ title }) => {
+    async ({ title, ingress, content }) => {
       const cleanTitle = title.trim();
       const organizationId = await getVibboOrgNodeId();
       const organizationSlug = getVibboOrgSlug();
@@ -88,7 +90,7 @@ export function registerNewsDraftTools(server: McpServer): void {
         );
       }
 
-      const draftContent = composeDraftContent(cleanTitle);
+      const draftContent = composeDraftContent(cleanTitle, ingress, content);
       let revision;
       try {
         const revisionResponse = await vibboGraphqlQuery<{
@@ -127,7 +129,7 @@ export function registerNewsDraftTools(server: McpServer): void {
         }
       } catch (error) {
         throw new Error(
-          `News draft '${news.slug}' (${news.id}) was created, but its title was not confirmed saved. Inspect the draft before retrying; no automatic deletion was attempted. ${String(error)}`,
+          `News draft '${news.slug}' (${news.id}) was created, but its content was not confirmed saved. Inspect the draft before retrying; no automatic deletion was attempted. ${String(error)}`,
         );
       }
 

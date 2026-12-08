@@ -63,7 +63,7 @@ test("vibbo_create_news_draft creates an unpublished shell and saves its title a
         assert.equal(body.variables.input.organizationId, "Organization:123");
         assert.equal(body.variables.input.relatedNodeId, "News:456");
         assert.equal(body.variables.input.content.meta.title, "test");
-        assert.equal(body.variables.input.content.meta.ingress, "");
+        assert.equal(body.variables.input.content.meta.ingress, "Kort intro");
         data = {
           saveEntityRevision: {
             id: "Revision:789",
@@ -91,13 +91,23 @@ test("vibbo_create_news_draft creates an unpublished shell and saves its title a
     const tool = (server as any)._registeredTools["vibbo_create_news_draft"];
     assert.ok(tool);
 
-    const result = await tool.handler({ title: "  test  " });
+    const result = await tool.handler({
+      title: "  test  ",
+      ingress: "Kort intro",
+      content: "## Viktig informasjon\n\nVannet stenges i perioden.",
+    });
     const parsed = JSON.parse(result.content[0].text);
 
     assert.equal(parsed.success, true);
     assert.equal(parsed.news.title, "test");
     assert.equal(parsed.news.isPublished, false);
     assert.equal(parsed.news.revisionId, "Revision:789");
+    const revisionCall = calls.find((call) => call.operationName === "saveEntityRevision");
+    assert.equal(revisionCall?.variables.input.content.meta.ingress, "Kort intro");
+    assert.match(
+      JSON.stringify(revisionCall?.variables.input.content),
+      /Viktig informasjon/,
+    );
     assert.deepEqual(
       calls.map((call) => call.operationName),
       ["getVibboOrgNodeId", "createNews", "saveEntityRevision"],
