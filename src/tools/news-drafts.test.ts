@@ -95,6 +95,8 @@ test("vibbo_create_news_draft creates an unpublished shell and saves its title a
       title: "  test  ",
       ingress: "Kort intro",
       content: "## Viktig informasjon\n\nVannet stenges i perioden.",
+      imageAttachmentId: "Attachment:123",
+      imageCaption: "Illustrasjon",
     });
     const parsed = JSON.parse(result.content[0].text);
 
@@ -107,6 +109,10 @@ test("vibbo_create_news_draft creates an unpublished shell and saves its title a
     assert.match(
       JSON.stringify(revisionCall?.variables.input.content),
       /Viktig informasjon/,
+    );
+    assert.match(
+      JSON.stringify(revisionCall?.variables.input.content),
+      /Illustrasjon.*Attachment:123/s,
     );
     assert.deepEqual(
       calls.map((call) => call.operationName),

@@ -30,6 +30,27 @@ export const SAVE_NEWS_DRAFT_MUTATION = `mutation saveEntityRevision($input: Sav
   }
 }`;
 
+export function addNewsImageBlock(
+  content: ReturnType<typeof composeDraftContent>,
+  attachmentId: string,
+  caption = "",
+  aspect: "COVER" | "CONTAIN" = "COVER",
+) {
+  const blocks = content.blocks as Record<string, any>;
+  const id = crypto.randomUUID();
+  const order = Object.values(blocks).reduce(
+    (max, block: any) => Math.max(max, Number(block.order) || 0),
+    0,
+  ) + 1;
+  blocks[id] = {
+    type: "image",
+    id,
+    order,
+    data: { caption, attachmentId, aspect },
+  };
+  return content;
+}
+
 export function registerNewsDraftTools(server: McpServer): void {
   server.registerTool(
     "vibbo_create_news_draft",
@@ -45,10 +66,12 @@ export function registerNewsDraftTools(server: McpServer): void {
           .describe("Title of the unpublished news draft"),
         ingress: z.string().trim().max(500).optional().describe("Short introductory text shown below the title"),
         content: z.string().trim().max(50_000).optional().describe("Markdown body for the unpublished draft. Raw JSON, HTML, tables and embedded images are rejected."),
+        imageAttachmentId: z.string().trim().min(1).optional().describe("Existing Vibbo Attachment NodeID for an image already uploaded to this cooperative."),
+        imageCaption: z.string().trim().max(500).optional().describe("Caption for imageAttachmentId."),
       }),
       annotations: CREATE_ANNOTATIONS,
     },
-    async ({ title, ingress, content }) => {
+    async ({ title, ingress, content, imageAttachmentId, imageCaption }) => {
       const cleanTitle = title.trim();
       const organizationId = await getVibboOrgNodeId();
       const organizationSlug = getVibboOrgSlug();
@@ -91,6 +114,9 @@ export function registerNewsDraftTools(server: McpServer): void {
       }
 
       const draftContent = composeDraftContent(cleanTitle, ingress, content);
+      if (imageAttachmentId) {
+        addNewsImageBlock(draftContent, imageAttachmentId, imageCaption);
+      }
       let revision;
       try {
         const revisionResponse = await vibboGraphqlQuery<{

@@ -346,4 +346,4 @@ Publish a [GitHub Release](https://github.com/tommydino/styrerommet-mcp/releases
 
 ### Upubliserte nyheter på Vibbo
 
-Bruk `vibbo_create_news_draft` med tittel, valgfri ingress og Markdown-innhold for å opprette et upublisert nyhetsutkast i boligselskapet som er logget inn. Verktøyet publiserer ikke nyheten og sender ingen varsler. Responsen inneholder lenke og ID; kontroller utkastet med `vibbo_get_news`. Innebygde bilder støttes ikke ennå og må legges til manuelt i Vibbo-utkastet.
+Bruk `vibbo_create_news_draft` med tittel, valgfri ingress og Markdown-innhold for å opprette et upublisert nyhetsutkast i boligselskapet som er logget inn. Et allerede opplastet Vibbo-bilde kan kobles til med `imageAttachmentId` og valgfri `imageCaption`; MCP-en publiserer ikke nyheten og sender ingen varsler. Responsen inneholder lenke og ID; kontroller utkastet med `vibbo_get_news`. Selve binæropplastingen må fortsatt gjøres i Vibbo først.
